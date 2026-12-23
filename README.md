@@ -131,7 +131,7 @@ Its worst vector is 4.7 mm off, its worst position 1.8 m, its worst time 3 ns.
 35 wrong programs, each the reference with one edit
 ([`validation/wrong_solutions.py`](validation/wrong_solutions.py)), all fail:
 
-| program | what it gets wrong | cases it fails, among others |
+| program | what it gets wrong | cases it fails |
 |---|---|---|
 | `oscillator_error_ignored` | Searches the Doppler shifts that satellites can have, not the shift of a cheap oscillator. | c08 |
 | `search_for_ground_users` | Searches the Doppler shifts an antenna on the ground sees, up to 6 kHz. | c07 |
@@ -141,7 +141,7 @@ Its worst vector is 4.7 mm off, its worst position 1.8 m, its worst time 3 ns.
 | `whole_samples_per_code` | Assumes that a code period is a whole number of samples. | c02 |
 | `folded_spectrum` | Moves an undersampled intermediate frequency into the first Nyquist zone and forgets that this turns the spectrum around, so Doppler shifts change sign. | c02 |
 | `slow_carrier_loop` | Corrects the carrier loop once per bit, which no satellite, ship or aircraft minds, but a rocket does. | c14 |
-| `indoors_without_help` | Processes each recording by itself, also the one from inside a building. | c11 |
+| `indoors_without_help` | Processes each recording by itself, also the one from inside a building. | c11 c13 |
 | `silent_loss_missed` | Trusts a channel that stays locked: does not notice lost samples that keep the code phase. | c05 |
 | `preamble_without_parity` | Takes the first preamble that repeats after 300 bits for the start of a subframe, without checking parity. | c10 |
 | `data_sets_mixed` | Combines the latest subframes 1, 2 and 3 without comparing their issue of data. | c09 |
@@ -149,24 +149,24 @@ Its worst vector is 4.7 mm off, its worst position 1.8 m, its worst time 3 ns.
 | `week_not_carried` | Uses the broadcast week number for every fix, also for those on the other side of the end of the week. | c08 |
 | `half_week_ignored` | Subtracts times of week without wrapping the difference at the end of the week. | c08 |
 | `epoch_on_whole_milliseconds` | Computes the fix at the nearest whole millisecond instead of at the requested sample. | c01 |
-| `satellite_at_reception` | Puts the satellites where they are when the signal arrives, not where they were when it left. | c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c11 c12 |
-| `earth_rotation_ignored` | Ignores that the Earth turns while the signal travels. | c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c11 c12 |
-| `relativity_ignored` | Leaves the relativistic term out of the satellite clocks. | c02 c03 c04 c05 c07 c08 c10 c12 |
+| `satellite_at_reception` | Puts the satellites where they are when the signal arrives, not where they were when it left. | all |
+| `earth_rotation_ignored` | Ignores that the Earth turns while the signal travels. | all |
+| `relativity_ignored` | Leaves the relativistic term out of the satellite clocks. | c02 c03 c04 c05 c07 c08 c10 c12 c13 c14 |
 | `health_ignored` | Uses satellites that are marked unhealthy. | c12 |
 | `every_satellite_trusted` | Uses every healthy satellite, whether it agrees with the others or not. | c04 c12 |
 | `one_bad_satellite_at_most` | Looks for one faulty satellite only. | c12 |
 | `ghosts_kept` | Accepts satellites that are only the leakage of a strong one through another code. | c04 |
-| `troposphere_ignored` | Leaves out the tropospheric delay. | c01 c02 c03 c04 c08 c10 c11 c12 |
-| `troposphere_at_sea_level` | Takes the tropospheric delay at sea level for both antennas. | c02 c04 c06 c08 |
+| `troposphere_ignored` | Leaves out the tropospheric delay. | c01 c02 c03 c04 c08 c10 c11 c12 c13 c14 |
+| `troposphere_at_sea_level` | Takes the tropospheric delay at sea level for both antennas. | c02 c04 c06 c08 c13 c14 |
 | `ionosphere_parameters_unread` | Does not read the ionospheric parameters in subframe 4. | c03 |
 | `ionosphere_delays_the_carrier` | Lets the ionosphere delay the carrier as it delays the code. | c03 |
 | `ionosphere_cancels` | Takes the ionosphere to be the same at both antennas, as usual for short baselines. | c03 |
-| `positions_subtracted` | Subtracts the two positions and does not use the carrier phase. | c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c11 c12 |
-| `half_cycle_ignored` | Forgets that a carrier loop may lock half a cycle off, which turns all bits of the message around. | c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c11 c12 |
-| `cycles_rounded` | Rounds the phase differences at the positions from the code instead of searching for a set that fits. | c01 c02 c03 c04 c05 c06 c07 c08 c09 c10 c12 |
-| `cycles_from_one_moment` | Decides on the whole numbers from the phases of a single moment. | c09 |
+| `positions_subtracted` | Subtracts the two positions and does not use the carrier phase. | all |
+| `half_cycle_ignored` | Forgets that a carrier loop may lock half a cycle off, which turns all bits of the message around. | all |
+| `cycles_rounded` | Rounds the phase differences at the positions from the code instead of searching for a set that fits. | all |
+| `cycles_from_one_moment` | Decides on the whole numbers from the phases of a single moment. | c09 c11 c13 |
 | `cycles_survive_a_loss` | Assumes that the whole numbers of wavelengths stay the same through a tunnel or a loss of samples. | c05 |
-| `plane_waves` | Treats the satellites as infinitely far away and the atmosphere as equal at both antennas. | c02 c03 c04 c05 c08 c10 |
+| `plane_waves` | Treats the satellites as infinitely far away and the atmosphere as equal at both antennas. | c02 c03 c04 c05 c08 c10 c13 c14 |
 | `reflection_in_the_phases` | Leaves a satellite that arrives as a reflection out of the position, but not out of the phase differences. | c04 |
 
 CI rebuilds this table, one machine per case, and fails if the reference fails anything or a wrong
