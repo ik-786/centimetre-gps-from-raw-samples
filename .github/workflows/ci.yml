@@ -1,0 +1,84 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy==2.2.6
+      - name: The agent's documents match the simulator, bit by bit
+        run: python dev/check_docs.py
+      - name: Every case contains what it takes to solve it
+        run: python dev/check_scenarios.py
+      - name: The examples in the image come from the same simulator
+        run: diff -r -x __pycache__ tests/sim environment/build/sim
+
+  independent-software:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gnss-sdr rtklib
+      - run: pip install numpy==2.2.6
+      - name: GNSS-SDR and RTKLIB find the simulated antennas to a centimetre
+        run: python dev/cross_check.py
+
+  case:
+    strategy:
+      fail-fast: false
+      matrix:
+        name: [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, c13, c14]
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy==2.2.6
+      - name: The reference and every wrong program on this case
+        run: python scripts/run_local.py --matrix --cases ${{ matrix.name }} --save results
+      - uses: actions/upload-artifact@v4
+        with:
+          name: result-${{ matrix.name }}
+          path: results
+
+  every-mistake-is-caught:
+    needs: case
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install numpy==2.2.6
+      - uses: actions/download-artifact@v4
+        with:
+          path: results
+      - name: The reference passes everything, every wrong program fails something
+        run: python scripts/run_local.py --summary results
+
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t task-env environment
+      - name: Oracle must score 1
+        run: |
+          out=$(docker run --rm -e VERIFIER_JOBS=4 -v "$PWD/tests:/tests" -v "$PWD/solution:/solution" task-env \
+            bash -c "bash /solution/solve.sh && bash /tests/test.sh; cat /logs/verifier/reward.txt")
+          echo "$out" | tail -n 25
+          test "$(echo "$out" | tail -n 1)" = "1"
+      - name: Null must score 0
+        run: |
+          out=$(docker run --rm -v "$PWD/tests:/tests" task-env \
+            bash -c "bash /tests/test.sh; cat /logs/verifier/reward.txt")
+          test "$(echo "$out" | tail -n 1)" = "0"
