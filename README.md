@@ -106,13 +106,15 @@ the level of a centimetre a lot can be. Three checks, all in CI, guard against t
 
   | case, continued to 100 s | distance | whole cycles found in | median error of the vector |
   |---|---|---|---|
-  | `c01_rooftop` | 3.2 m | 63 of 69 s | 3.1 mm |
-  | `c09_changeover`, a moving ferry | 0.4 to 1.0 km | 43 of 48 s | 2.4 mm |
-  | `c03_equatorial_noon`, at night | 11.5 km | 33 of 54 s | 6.4 mm |
+  | `c01_rooftop` | 3.2 m | 64 of 69 s | 2.6 mm |
+  | `c09_changeover`, a moving ferry | 0.4 to 1.0 km | 47 of 48 s | 2.3 mm |
+  | `c03_equatorial_noon`, at night | 11.5 km | 32 of 54 s | 6.3 mm |
 
   RTKLIB takes the ionosphere to be the same at nearby antennas, which is why the third runs at night. The
-  little that is left then makes the vector 0.45 millionths too short, 5 of the 6.4 mm. At noon RTKLIB does
-  not find the whole cycles.
+  little that is left then makes the vector 0.45 millionths too short, 5 of the 6.3 mm. At noon RTKLIB does
+  not find the whole cycles. GNSS-SDR works in threads, so its runs differ a little; the table has typical
+  values of 20 runs. In two of nine runs of the third case RTKLIB also took a wrong set of whole cycles at
+  least once and was 3 to 4 m off there, which the median does not show.
 
 - **The documents.** [`dev/check_docs.py`](dev/check_docs.py) reads all 1085 message fields of a
   simulated constellation at the bit positions the agent's document gives, and evaluates the parity
