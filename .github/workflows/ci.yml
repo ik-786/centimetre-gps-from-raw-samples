@@ -8,8 +8,8 @@ jobs:
   checks:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: pip install numpy==2.2.6
@@ -23,8 +23,8 @@ jobs:
   independent-software:
     runs-on: ubuntu-24.04
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends gnss-sdr rtklib
@@ -39,14 +39,14 @@ jobs:
         name: [c01, c02, c03, c04, c05, c06, c07, c08, c09, c10, c11, c12, c13, c14]
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: pip install numpy==2.2.6
       - name: The reference and every wrong program on this case
         run: python scripts/run_local.py --matrix --cases ${{ matrix.name }} --save results
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v6
         with:
           name: result-${{ matrix.name }}
           path: results
@@ -55,12 +55,12 @@ jobs:
     needs: case
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: "3.11"
       - run: pip install numpy==2.2.6
-      - uses: actions/download-artifact@v4
+      - uses: actions/download-artifact@v7
         with:
           path: results
       - name: The reference passes everything, every wrong program fails something
@@ -69,7 +69,7 @@ jobs:
   docker:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
       - run: docker build -t task-env environment
       - name: Oracle must score 1
         run: |
