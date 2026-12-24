@@ -20,6 +20,10 @@ Differences to the graded cases:
   above the other: c02_valley_and_summit cannot be checked in this way.
 - Antenna A has to stand still.
 
+GNSS-SDR works in threads, so no two runs are quite the same. Now and then it finds
+a satellite late, and RTKLIB is then certain of the whole cycles in few seconds only.
+Such a run says nothing about the vector and is repeated, twice at most.
+
 Recordings are converted to complex 8-bit samples around 0 Hz first, which every
 GNSS-SDR build reads. Needs the packages gnss-sdr and rtklib (Ubuntu 24.04:
 apt install gnss-sdr rtklib).
@@ -67,7 +71,7 @@ Acquisition_1C.coherent_integration_time_ms=1
 Acquisition_1C.pfa=0.01
 Acquisition_1C.doppler_max={doppler}
 Acquisition_1C.doppler_step=250
-Acquisition_1C.max_dwells=5
+Acquisition_1C.max_dwells=20
 Tracking_1C.implementation=GPS_L1_CA_DLL_PLL_Tracking
 Tracking_1C.item_type=gr_complex
 Tracking_1C.pll_bw_hz=25.0
@@ -131,7 +135,8 @@ def observe(case, which: str, folder: Path) -> tuple[Path, Path]:
     subprocess.run(["gnss-sdr", f"--config_file={folder}/receiver.conf", f"--log_dir={folder}"], cwd=folder,
                    capture_output=True, timeout=1800)
     (folder / "baseband.bin").unlink()
-    return next(folder.glob("*.*O")), next(folder.glob("*.*N"))
+    # by the RINEX names, .26O and .26N: gnss-sdr.INFO, its log, ends with an O as well
+    return next(folder.glob("*.[0-9][0-9]O")), next(folder.glob("*.[0-9][0-9]N"))
 
 
 def measure(case, as_is: bool) -> tuple[float, str]:
@@ -158,7 +163,7 @@ def measure(case, as_is: bool) -> tuple[float, str]:
             got = np.array([float(x) for x in row[2:5]]) - place
             errors.append(np.linalg.norm(got - want))
             stretch.append((got - want) @ want / (want @ want))
-        if 2 * len(errors) < len(rows):
+        if not errors or 2 * len(errors) < len(rows):
             return np.inf, f"whole cycles in only {len(errors)} of {len(rows)} seconds"
         middle, length = float(np.median(errors)), float(np.linalg.norm(want))
         ppm = f", length {np.median(stretch) * 1e6:+.2f} ppm off" if length > 1000 else ""
@@ -172,8 +177,11 @@ def main() -> int:
     problems = 0
     for case in HIDDEN + EXAMPLES:
         if case.name in wanted:
-            error, line = measure(case, as_is)
-            print(f"{case.name:22s} {line}", flush=True)
+            for _ in range(3):
+                error, line = measure(case, as_is)
+                print(f"{case.name:22s} {line}", flush=True)
+                if as_is or np.isfinite(error):
+                    break
             problems += error > ALLOWED
     return 1 if problems and not as_is else 0
 
