@@ -101,7 +101,7 @@ the level of a centimetre a lot can be. Three checks, all in CI, guard against t
 
 - **Independent software.** [`dev/cross_check.py`](dev/cross_check.py) feeds the recordings to
   [GNSS-SDR](https://gnss-sdr.org), which has its own tracking and its own message decoder, and its
-  observations to [RTKLIB](https://www.rtklib.com), which resolves the whole cycles and computes the
+  observations to [RTKLIB](https://github.com/tomojitakasu/RTKLIB), which resolves the whole cycles and computes the
   vector for every second with its own models:
 
   | case, continued to 100 s | distance | whole cycles found in | median error of the vector |
